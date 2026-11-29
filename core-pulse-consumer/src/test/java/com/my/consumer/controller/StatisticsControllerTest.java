@@ -1,6 +1,5 @@
-package controller;
+package com.my.consumer.controller;
 
-import com.my.consumer.controller.StatisticsController;
 import com.my.consumer.service.TelemetryConsumerService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
