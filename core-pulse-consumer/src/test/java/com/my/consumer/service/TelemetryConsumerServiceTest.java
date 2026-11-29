@@ -1,7 +1,6 @@
-package service;
+package com.my.consumer.service;
 
 import com.my.consumer.TelemetryData;
-import com.my.consumer.service.TelemetryConsumerService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
