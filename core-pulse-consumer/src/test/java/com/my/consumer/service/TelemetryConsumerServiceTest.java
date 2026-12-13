@@ -20,9 +20,9 @@ public class TelemetryConsumerServiceTest {
 
     @Test
     public void consume_shouldIncrementMessageCountForGivenDeviceById() {
-        telemetryConsumerService.consume(new TelemetryData("server_01", 25.5, 1421.2, 1795549802));
-        telemetryConsumerService.consume(new TelemetryData("server_02", 34.3, 2221.9, 1795549805));
-        telemetryConsumerService.consume(new TelemetryData("server_02", 36.7, 2475.7, 1795549810));
+        telemetryConsumerService.consume(new TelemetryData("server_01", 25.5, 1421.2, 1795549802), 0, 0);
+        telemetryConsumerService.consume(new TelemetryData("server_02", 34.3, 2221.9, 1795549805), 0, 0);
+        telemetryConsumerService.consume(new TelemetryData("server_02", 36.7, 2475.7, 1795549810), 0, 0);
 
         Map<String, Long> countsSnapshot = telemetryConsumerService.getDeviceMessageCountsSnapshot();
 
