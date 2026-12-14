@@ -11,7 +11,7 @@ import org.springframework.test.annotation.DirtiesContext;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
-@EmbeddedKafka
+@EmbeddedKafka(count = 3)
 @DirtiesContext
 public class CorePulseConsumerApplicationTest {
 
