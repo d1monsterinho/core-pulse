@@ -1,8 +1,11 @@
 package com.my.consumer.service;
 
+import com.my.consumer.DeviceSnapshot;
 import com.my.consumer.TelemetryData;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Service;
@@ -13,18 +16,20 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.LongAdder;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class TelemetryConsumerService {
-    private static final String TOPIC = "core-pulse-telemetry";
+    private static final String MAIN_TELEMETRY_TOPIC = "core-pulse-telemetry";
     private static final double MIN_CPU_USAGE = 0;
     private static final double MAX_CPU_USAGE = 100;
     private static final double MIN_MEMORY_USAGE = 0;
     private static final String CPU_USAGE_VALIDATION_ERROR = "CPU-usage must be between 0% and 100%";
     private static final String MEMORY_USAGE_VALIDATION_ERROR = "RAM-usage must be positive";
 
-    private final Map<String, LongAdder> deviceMessageCounts = new ConcurrentHashMap<>();
+    private final DeviceLatestStateStore deviceStateStore;
+    private final KafkaTemplate<Object, Object> kafkaTemplate;
 
-    @KafkaListener(topics = TOPIC, groupId = "${spring.kafka.consumer.group-id}")
+    @KafkaListener(topics = MAIN_TELEMETRY_TOPIC, groupId = "${spring.kafka.consumer.group-id}")
     public void consume(
             TelemetryData data,
             @Header(KafkaHeaders.RECEIVED_PARTITION) int partition,
@@ -32,19 +37,24 @@ public class TelemetryConsumerService {
 
         validateTelemetry(data, partition, offset);
 
-        deviceMessageCounts
-                .computeIfAbsent(data.deviceId(), _ -> new LongAdder())
-                .increment();
+        DeviceSnapshot snapshot = deviceStateStore.nextSnapshot(data);
+
+        kafkaTemplate.send(DeviceLatestStateStore.TELEMETRY_LATEST_STATE_TOPIC, snapshot.deviceId(), snapshot);
 
         log.info("Successfully captured and processed telemetry message from device={}, CPU-usage={}, RAM-usage={}, timestamp={}",
                 data.deviceId(), data.cpuUsage(), data.memoryUsage(), data.timestamp());
     }
 
     public Map<String, Long> getDeviceMessageCountsSnapshot() {
-        Map<String, Long> snapshot = new ConcurrentHashMap<>();
-        deviceMessageCounts.forEach((deviceId, count) -> snapshot.put(deviceId, count.sum()));
+        return deviceStateStore.getDeviceMessageCountsSnapshot();
+    }
 
-        return Collections.unmodifiableMap(snapshot);
+    public void removeDeviceAndPublishTombstone(String deviceId) {
+        deviceStateStore.evict(deviceId);
+        kafkaTemplate.send(DeviceLatestStateStore.TELEMETRY_LATEST_STATE_TOPIC, deviceId, null);
+
+        log.info("Evicted device={} locally and published tombstone to topic={}",
+                deviceId, DeviceLatestStateStore.TELEMETRY_LATEST_STATE_TOPIC);
     }
 
     private void validateTelemetry(TelemetryData data, int partition, long offset) {
