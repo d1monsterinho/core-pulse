@@ -55,7 +55,7 @@ services:
       - kafka_3_data:/var/lib/kafka/data
 
   jenkins:
-    image: jenkins/jenkins:lts
+    image: jenkins/jenkins:lts-jdk25
     container_name: telemetry-jenkins
     user: root
     ports:
