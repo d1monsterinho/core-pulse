@@ -19,7 +19,7 @@ public class ConsumerTopicConfig {
                 .config(TopicConfig.CLEANUP_POLICY_CONFIG, TopicConfig.CLEANUP_POLICY_COMPACT)
                 .config(TopicConfig.SEGMENT_MS_CONFIG, compactionProperties.segmentMsConfig())
                 .config(TopicConfig.MIN_CLEANABLE_DIRTY_RATIO_CONFIG, compactionProperties.minCleanDirtyRatioConfig())
-                .config(TopicConfig.DELETE_RETENTION_MS_CONFIG, "10000")
+                .config(TopicConfig.DELETE_RETENTION_MS_CONFIG, compactionProperties.deleteRetentionMsConfig())
                 .build();
     }
 }
