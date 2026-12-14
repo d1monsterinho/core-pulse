@@ -10,8 +10,8 @@ import org.springframework.test.annotation.DirtiesContext;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
-@EmbeddedKafka(count = 3)
+@SpringBootTest(properties = "core-pulse.kafka.topic.replicas=1")
+@EmbeddedKafka(count = 1)
 @DirtiesContext
 public class CorePulseConsumerApplicationTest {
 
