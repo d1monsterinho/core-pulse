@@ -5,6 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "core-pulse.kafka.compaction")
 public record KafkaCompactionProperties (
         String segmentMsConfig,
-        String minCleanDirtyRatioConfig
+        String minCleanDirtyRatioConfig,
+        String deleteRetentionMsConfig
 ) {
 }
