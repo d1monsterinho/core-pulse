@@ -6,6 +6,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 import java.util.Map;
 
@@ -32,5 +34,15 @@ public class StatisticsControllerTest {
 
         assertThat(actualStatistics).isEqualTo(expectedCounts);
         verify(telemetryConsumerService).getDeviceMessageCountsSnapshot();
+    }
+
+    @Test
+    public void deleteDevice_shouldCallServiceAndReturnNoContent() {
+        String deviceId = "server_01";
+
+        ResponseEntity<Void> response = statisticsController.deleteDevice(deviceId);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        verify(telemetryConsumerService).removeDeviceAndPublishTombstone(deviceId);
     }
 }
