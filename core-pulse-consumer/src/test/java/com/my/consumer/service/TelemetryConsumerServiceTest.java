@@ -2,6 +2,7 @@ package com.my.consumer.service;
 
 import com.my.consumer.DeviceSnapshot;
 import com.my.consumer.TelemetryData;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -26,8 +27,12 @@ public class TelemetryConsumerServiceTest {
     @Mock
     private KafkaTemplate<Object, Object> kafkaTemplate;
 
-    @InjectMocks
     private TelemetryConsumerService telemetryConsumerService;
+
+    @BeforeEach
+    public void setUp() {
+        telemetryConsumerService = new TelemetryConsumerService(new DeviceLatestStateStore(), kafkaTemplate);
+    }
 
     @Test
     public void consume_shouldIncrementMessageCountAndPublishDeviceSnapshotToKafka() {
